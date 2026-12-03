@@ -3,3 +3,6 @@ Thumbs.db
 *.bak
 *.tmp
 debug.log
+_scan_music.py
+bgm_east.mp3
+*.log
