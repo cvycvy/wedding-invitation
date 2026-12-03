@@ -446,9 +446,9 @@
     object-fit: cover;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.18;
+    opacity: 0.32;
     mix-blend-mode: multiply;
-    filter: saturate(0.7) contrast(0.8);
+    filter: saturate(0.85) contrast(0.9);
   }
   .scroll-video-mask {
     position: absolute;
@@ -467,17 +467,25 @@
   /* 卷轴主体 */
   /* 卷轴内部龙凤暗纹（帝王版！） */
   .scroll-body {
-    background: 
-      /* 龙凤祥云暗纹底图 */
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'><defs><pattern id='dw' width='200' height='200' patternUnits='userSpaceOnUse'><g fill='none' stroke='%238b0000' stroke-width='0.8' opacity='0.22' stroke-linecap='round'><!-- 小龙 --><path d='M10 30 Q30 15 60 20 Q90 25 110 10'/><path d='M60 20 Q55 30 45 32'/><circle cx='112' cy='10' r='1.5' fill='%238b0000'/><g stroke-width='0.4' opacity='0.3'><path d='M25 22 Q28 20 32 22'/><path d='M40 20 Q44 18 48 20'/><path d='M70 18 Q74 16 78 18'/></g><!-- 小凤 --><path d='M140 120 Q165 110 180 125 Q195 135 190 150'/><path d='M155 118 Q168 128 175 140'/><path d='M145 125 Q135 140 130 160'/><circle cx='191' cy='128' r='1.2' fill='%238b0000'/><!-- 祥云 1 --><path d='M30 160 Q38 150 48 155 Q55 148 65 155 Q75 150 80 160 Q82 168 72 170 L32 170 Q25 170 30 160 Z'/><!-- 祥云 2 --><path d='M120 60 Q128 50 138 55 Q145 48 155 55 Q165 50 170 60 Q172 68 162 70 L122 70 Q115 70 120 60 Z'/><!-- 如意云 --><path d='M20 80 Q28 70 40 75 Q48 66 58 74 Q52 82 44 86 Q30 90 20 80 Z' opacity='0.18'/><!-- 回纹 --><g stroke-width='0.3' opacity='0.12'><path d='M0 5 Q5 5 5 0 M5 10 Q5 5 10 5 M10 15 Q10 10 15 10'/><path d='M180 180 Q185 180 185 185 M185 190 Q185 185 190 185'/></g></g></pattern></defs><rect width='400' height='600' fill='%23f5dfb0'/><rect width='400' height='600' fill='url(%23dw)'/><!-- 角落如意纹装饰（固定位置，不随pattern重复）--><g fill='none' stroke='%238b0000' stroke-width='1.2' opacity='0.25' stroke-linecap='round'><!-- 左上如意 --><path d='M20 20 Q28 12 38 18 Q42 12 50 18 Q48 26 40 30 Q30 32 20 25 Z'/><path d='M25 25 Q30 22 35 25' stroke-width='0.6'/><!-- 右下如意 --><path d='M380 580 Q372 588 362 582 Q358 588 350 582 Q352 574 360 570 Q370 568 380 575 Z'/><path d='M375 575 Q370 578 365 575' stroke-width='0.6'/></g></svg>") center center / 100% 100% no-repeat,
-      linear-gradient(180deg, #f9e8c8 0%, #f5dfb0 10%, #f2d9a4 50%, #f5dfb0 90%, #f9e8c8 100%);
+    background:
+      /* 道家祥云暗纹（卷云纹 + 如意云头 + 钩尾 + 太极暗记） */
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><g fill='none' stroke-linecap='round' stroke-linejoin='round'><!-- 云1 大：左上道家如意云头 + 内回线 + 钩尾 --><g stroke='%238b0000' stroke-width='1' opacity='0.34'><path d='M24 58 C16 50 24 38 34 44 C38 32 54 31 58 43 C70 38 80 49 75 60 C70 70 56 71 49 65 C44 72 33 73 28 66 C20 70 16 64 24 58 Z'/><path d='M31 57 C28 52 33 47 38 50 C40 45 48 45 50 50 C55 48 59 52 58 57 C57 62 51 63 47 60' stroke-width='0.6'/><path d='M28 66 C22 76 10 82 4 96 C0 106 6 114 14 112 C18 111 19 106 15 105 C11 104 10 108 12 110' stroke-width='0.8'/></g><!-- 云2 中：右下道家云头（缩小） --><g stroke='%238b0000' stroke-width='0.8' opacity='0.28'><path d='M150 168 C144 161 151 152 159 156 C162 147 174 146 177 155 C186 151 194 159 190 168 C186 175 176 176 171 171 C167 177 158 177 155 172 C149 175 145 171 150 168 Z'/><path d='M155 172 C150 180 140 184 134 194 C130 201 134 207 140 205 C143 204 144 200 141 199 C138 198 137 201 139 202' stroke-width='0.6'/></g><!-- 小卷云钩 右上 --><g stroke='%238b0000' stroke-width='0.7' opacity='0.26'><path d='M196 44 C190 38 194 28 203 30 C206 22 216 23 217 31 C224 30 227 38 222 43'/><path d='M222 43 C226 47 224 52 219 51'/></g><!-- 小卷云钩 左下 --><g stroke='%238b0000' stroke-width='0.7' opacity='0.26'><path d='M56 196 C50 192 52 184 59 185 C61 179 69 180 69 186 C75 186 77 193 73 197'/></g><!-- 太极暗记（中央，极淡） --><g opacity='0.13'><circle cx='118' cy='118' r='13' stroke='%238b0000' stroke-width='0.8'/><path d='M118 105 A13 13 0 0 1 118 131 A6.5 6.5 0 0 1 118 118 A6.5 6.5 0 0 0 118 105 Z' fill='%238b0000'/><circle cx='118' cy='111.5' r='2' fill='%23f5dfb0'/><circle cx='118' cy='124.5' r='2' fill='%238b0000'/></g><!-- 金色回纹点缀 --><g stroke='%238b6914' stroke-width='0.5' opacity='0.2'><path d='M112 18 L112 28 L122 28 L122 38 L132 38'/><path d='M196 214 L186 214 L186 204 L176 204'/></g></g></svg>") center center / 240px 240px repeat,
+      /* 中央暖光（圣旨纸受光） */
+      radial-gradient(ellipse 75% 50% at 50% 38%, rgba(255,246,218,0.65) 0%, rgba(255,246,218,0) 72%),
+      /* 纸张纤维纹理（横向细丝） */
+      repeating-linear-gradient(0deg, rgba(139,69,19,0.04) 0px, rgba(139,69,19,0.04) 1px, transparent 1px, transparent 5px),
+      /* 圣旨纸底色（深琥珀渐变，比纯黄更有层次） */
+      linear-gradient(180deg, #f9e5bb 0%, #f3d9a0 8%, #efd18e 35%, #eed08c 50%, #efd18e 65%, #f3d9a0 92%, #f9e5bb 100%);
     padding: 40px 32px 50px;
     position: relative;
-    box-shadow: 
+    box-shadow:
       0 0 0 3px #c9a227,
       0 0 0 6px #8b6914,
       0 10px 40px rgba(0,0,0,0.6),
-      inset 0 0 60px rgba(200, 160, 50, 0.15);
+      inset 0 0 70px rgba(176,122,21,0.32),
+      inset 0 0 140px rgba(139,69,19,0.15),
+      inset 0 5px 14px rgba(120,70,10,0.2),
+      inset 0 -5px 14px rgba(120,70,10,0.2);
     border-radius: 4px;
   }
 
@@ -1644,8 +1652,8 @@
         <!-- 卷草 -->
         <path d="M2 24 Q8 28 12 24 Q16 20 20 24 Q22 26 20 28" stroke-width="0.7"/>
         <path d="M24 2 Q28 6 24 10 Q20 14 24 18" stroke-width="0.7"/>
-        <!-- 祥云小 -->
-        <path d="M4 32 Q8 28 12 30 Q14 26 18 30 Q20 28 22 32 Q22 36 18 36 L4 36 Q2 36 4 32 Z" stroke-width="0.6"/>
+        <!-- 道家卷云钩 -->
+        <path d="M23 34 C4 28 10 27 13 31 C15 27 21 28 21 33 C21 37 16 38 13 35 C11 39 5 39 2 34 M13 35 C11 39 7 41 4 40 C1 39 1 36 3 35" stroke-width="0.6"/>
       </g>
     </svg>
 
@@ -1677,8 +1685,8 @@
         <!-- 回纹 -->
         <path d="M16 48 L16 42 L22 42 L22 36 L28 36" stroke-width="0.6"/>
         <path d="M24 48 L24 44 L28 44" stroke-width="0.5"/>
-        <!-- 祥云 -->
-        <path d="M4 32 Q8 28 12 30 Q14 26 18 30 Q20 28 22 32 Q22 34 18 34 L4 34 Q2 34 4 32 Z" stroke-width="0.5"/>
+        <!-- 道家卷云钩 -->
+        <path d="M23 34 C4 28 10 27 13 31 C15 27 21 28 21 33 C21 37 16 38 13 35 C11 39 5 39 2 34 M13 35 C11 39 7 41 4 40 C1 39 1 36 3 35" stroke-width="0.5"/>
       </g>
     </svg>
 
@@ -1741,10 +1749,13 @@
             <path d="M98 95 Q100 90 104 95"/>
             <path d="M100 78 Q102 73 106 78"/>
           </g>
-          <!-- 祥云 -->
-          <g stroke-width="0.6" opacity="0.4">
-            <path d="M60 165 Q68 158 78 162 Q85 155 95 162 Q105 158 108 170 Q105 180 95 180 L65 180 Q58 180 60 165 Z"/>
-            <path d="M20 80 Q28 72 38 76 Q45 68 55 75 Q65 70 68 82 Q65 92 55 92 L25 92 Q18 92 20 80 Z"/>
+          <!-- 道家祥云 -->
+          <g stroke-width="0.6" opacity="0.45">
+            <path d="M60 168 C56 161 63 154 70 158 C73 151 84 151 87 158 C96 154 104 161 101 169 C98 176 88 177 83 172 C79 178 70 178 66 172 C60 175 56 172 60 168 Z"/>
+            <path d="M67 167 C65 163 69 159 73 162 C75 158 82 158 84 162 C89 160 93 164 92 168 C91 172 85 173 82 170" stroke-width="0.4"/>
+            <path d="M66 172 C60 180 48 184 40 182 C35 181 33 176 37 174" stroke-width="0.5"/>
+            <path d="M20 82 C17 76 23 71 29 75 C31 69 40 69 42 75 C49 72 55 78 52 85 C49 91 41 92 37 87 C34 92 26 92 23 87 C18 89 16 86 20 82 Z"/>
+            <path d="M26 81 C24 78 27 75 30 77 C31 74 37 74 38 77 C42 76 45 79 44 82 C43 86 38 87 36 84" stroke-width="0.4"/>
           </g>
         </g>
       </svg>
@@ -2143,6 +2154,34 @@
       document.body.classList.remove('opening');
       document.getElementById('cover').classList.add('visible');
     }, 1800);
+  })();
+
+  // ========== 视频自动播放保险（手机端！） ==========
+  (function ensureVideosPlay() {
+    const vids = Array.from(document.querySelectorAll('video'));
+    if (!vids.length) return;
+    function kick() {
+      vids.forEach(v => {
+        v.muted = true;
+        v.setAttribute('playsinline', '');
+        v.setAttribute('webkit-playsinline', '');
+        if (v.paused) {
+          const p = v.play();
+          if (p && p.catch) p.catch(() => {});
+        }
+      });
+    }
+    kick();
+    vids.forEach(v => {
+      v.addEventListener('loadeddata', kick);
+      v.addEventListener('canplay', kick);
+      v.addEventListener('pause', kick);
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+    ['touchstart', 'touchend', 'scroll', 'click'].forEach(ev =>
+      document.addEventListener(ev, kick, { passive: true })
+    );
+    window.addEventListener('pageshow', kick);
   })();
 </script>
 
