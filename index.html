@@ -331,95 +331,109 @@
     padding: 0 16px;
   }
 
-  /* ========== 木雕卷轴杆（真实质感版） ========== */
-
-  /* 木纹 SVG（横向条纹 + 随机年轮节点） */
-  /* ========== 圣旨卷轴杆（参考图：木圆柱 + 金属箍圈带） ========== */
+  /* ========== 🪄 如意金箍棒卷轴杆 ========== */
   .scroll-rod {
     width: 100%;
-    height: 38px;
-    border-radius: 19px;
+    height: 42px;
+    border-radius: 21px;
     position: relative;
     margin-bottom: -10px;
     z-index: 5;
-    /* 1. 木质基底：榆木/檀木色 + 横向木纹 + 圆柱立体感 */
+    /* 🪄 金箍棒主体：红金渐变 + 紧箍咒箍圈 + 光泽 */
     background:
-      /* 圆柱顶部高光 */
-      linear-gradient(180deg,
-        rgba(255,225,155,0.65) 0%,
-        rgba(255,210,120,0.45) 12%,
-        rgba(255,230,170,0.1) 22%,
-        transparent 35%,
-        transparent 62%,
-        rgba(50,25,0,0.55) 82%,
-        rgba(25,12,0,0.85) 100%
+      /* 紧箍咒箍圈（3 条金色环 + 中间双圈） */
+      repeating-linear-gradient(90deg,
+        transparent 0px,
+        transparent 38px,
+        rgba(255,215,90,0.55) 38px,
+        rgba(255,215,90,0.75) 40px,
+        rgba(255,215,90,0.4) 42px,
+        transparent 42px,
+        transparent 48px
       ),
-      /* 横向木纹（不规则波浪 + 3 个年轮节疤） */
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='40' preserveAspectRatio='none'><g fill='none' stroke='%232d1800' stroke-width='0.55' opacity='0.4'><path d='M0 7 Q120 5 240 8 T480 7 T720 8 T800 7'/><path d='M0 13 Q100 15 240 12 T480 14 T720 13 T800 12'/><path d='M0 20 Q140 18 240 21 T480 19 T720 20 T800 21'/><path d='M0 27 Q110 29 240 26 T480 28 T720 27 T800 26'/><path d='M0 34 Q130 32 240 35 T480 33 T720 34 T800 35'/><circle cx='120' cy='14' r='2.2' fill='%233d1f00' opacity='0.55' stroke='none'/><circle cx='420' cy='26' r='1.8' fill='%233d1f00' opacity='0.5' stroke='none'/><circle cx='650' cy='10' r='2' fill='%233d1f00' opacity='0.55' stroke='none'/></g></svg>") repeat-x center/800px 40px,
-      /* 木头底色（深檀木渐变） */
-      linear-gradient(180deg, #6b4218 0%, #a87338 25%, #8b5a28 50%, #6b4218 75%, #4a2f10 100%);
-    /* 2. 圆柱立体阴影 */
+      /* 圆柱顶部高光（金） */
+      linear-gradient(180deg,
+        rgba(255,235,140,0.85) 0%,
+        rgba(255,210,80,0.6) 10%,
+        rgba(255,180,60,0.15) 22%,
+        transparent 35%,
+        transparent 58%,
+        rgba(80,10,0,0.55) 82%,
+        rgba(40,0,0,0.9) 100%
+      ),
+      /* 金箍棒红金底（红→金→红 横向） */
+      linear-gradient(90deg,
+        #7a0000 0%,
+        #b22222 6%,
+        #d43030 14%,
+        #f5d76e 35%,
+        #ffdb58 50%,
+        #f5d76e 65%,
+        #d43030 86%,
+        #b22222 94%,
+        #7a0000 100%
+      );
+    /* 圆柱立体感 + 金箍光泽 */
     box-shadow:
-      inset 0 3px 8px rgba(255,230,180,0.45),
-      inset 0 -3px 10px rgba(0,0,0,0.6),
-      inset 0 10px 18px rgba(0,0,0,0.3),
-      0 8px 22px rgba(0,0,0,0.55),
-      0 3px 8px rgba(0,0,0,0.45);
+      inset 0 3px 10px rgba(255,240,180,0.7),
+      inset 0 -3px 12px rgba(60,0,0,0.7),
+      inset 0 12px 22px rgba(255,220,100,0.2),
+      inset 0 -14px 26px rgba(40,0,0,0.4),
+      0 10px 26px rgba(0,0,0,0.6),
+      0 4px 10px rgba(0,0,0,0.5),
+      0 0 12px rgba(255,200,50,0.15);
   }
-
-  /* ❌ 干掉旧的两端金属封盖 ::before/::after */
   .scroll-rod::before,
-  .scroll-rod::after {
-    display: none;
-  }
+  .scroll-rod::after { display: none; }
 
-  /* ✅ 金属箍圈带（套在木圆柱上的粗圈带 + 铆钉 + 金属拉丝） */
+  /* 🪄 金箍头（两端金色紧箍） */
   .scroll-rod .ferrule-left,
   .scroll-rod .ferrule-right {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 26px;       /* 粗粗的金属圈带 */
-    height: 46px;
-    border-radius: 5px;
-    /* 金属基底 + 竖向拉丝 */
+    width: 36px;
+    height: 52px;
+    border-radius: 8px;
+    /* 金箍金属（亮金渐变 + 竖向拉丝 + 紧箍咒纹样） */
     background:
-      /* 竖向金属拉丝纹理 */
       repeating-linear-gradient(0deg,
-        rgba(255,240,180,0) 0px,
-        rgba(255,240,180,0.25) 1px,
-        rgba(0,0,0,0.15) 2px,
-        rgba(255,240,180,0) 3px
+        rgba(0,0,0,0.18) 0px,
+        rgba(255,240,180,0.35) 2px,
+        rgba(0,0,0,0.08) 4px
       ),
-      /* 金属渐变（中心亮两侧暗） */
       linear-gradient(90deg,
-        #3a2505 0%,
+        #1a0f00 0%,
         #8b6914 8%,
-        #d4a828 25%,
-        #f5d76e 50%,
-        #d4a828 75%,
+        #d4a828 20%,
+        #f5d76e 38%,
+        #fff0a0 50%,
+        #f5d76e 62%,
+        #d4a828 80%,
         #8b6914 92%,
-        #3a2505 100%
+        #1a0f00 100%
       );
-    /* 铆钉装饰（上下各一个金色螺栓头） */
+    /* 紧箍咒：金色纹路（用 box-shadow 拼出横向箍圈） */
     box-shadow:
-      /* 上铆钉 */
-      inset 0 17px 0 -2px rgba(0,0,0,0.3),
-      inset 0 16px 2px -1px #f5d76e,
-      inset 0 16px 3px -1px #c9a227,
-      /* 下铆钉 */
-      inset 0 -17px 0 -2px rgba(0,0,0,0.3),
-      inset 0 -16px 2px -1px #f5d76e,
-      inset 0 -16px 3px -1px #c9a227,
-      /* 箍身立体阴影 */
-      inset 0 0 4px rgba(0,0,0,0.5),
-      0 2px 6px rgba(0,0,0,0.45),
-      0 0 0 1px #2a1a00;
+      /* 上箍圈 */
+      inset 0 10px 0 -3px rgba(0,0,0,0.4),
+      inset 0 9px 2px -1px #fff3c0,
+      inset 0 9px 4px -1px #c9a227,
+      /* 中箍圈 */
+      inset 0 0 0 1px rgba(255,215,90,0.6),
+      /* 下箍圈 */
+      inset 0 -10px 0 -3px rgba(0,0,0,0.4),
+      inset 0 -9px 2px -1px #fff3c0,
+      inset 0 -9px 4px -1px #c9a227,
+      /* 箍身立体 */
+      inset 0 0 6px rgba(0,0,0,0.5),
+      0 3px 8px rgba(0,0,0,0.55),
+      0 0 0 1px #4a3005,
+      0 0 8px rgba(255,200,50,0.3);
     z-index: 6;
   }
-  /* 位置：靠两边但不伸出（比木杆窄 20px 各侧） */
-  .scroll-rod .ferrule-left { left: 20px; }
-  .scroll-rod .ferrule-right { right: 20px; }
+  .scroll-rod .ferrule-left { left: 18px; }
+  .scroll-rod .ferrule-right { right: 18px; }
 
   /* ========== 卷轴内部真龙真凤 ========== */
 
@@ -651,31 +665,45 @@
     gap: 0;
   }
 
-  /* 木质圆杆（短粗圆柱形 + 上下金色金属箍） */
+  /* 🪄 金箍棒小头（名字栏两侧） */
   .name-scroll-rod {
     width: 24px;
     height: 100%;
     position: relative;
     flex-shrink: 0;
     background:
-      linear-gradient(180deg,
-        rgba(255,220,150,0.55) 0%,
-        rgba(255,200,100,0.35) 15%,
-        transparent 30%,
-        transparent 68%,
-        rgba(60,30,0,0.55) 85%,
-        rgba(30,15,0,0.75) 100%
+      /* 紧箍咒箍圈（竖版） */
+      repeating-linear-gradient(0deg,
+        transparent 0px,
+        transparent 8px,
+        rgba(255,215,90,0.5) 8px,
+        rgba(255,215,90,0.7) 10px,
+        transparent 10px,
+        transparent 14px
       ),
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='80' preserveAspectRatio='none'><g fill='none' stroke='%233d1f00' stroke-width='0.5' opacity='0.45'><path d='M0 15 Q30 12 60 16 T100 15'/><path d='M0 30 Q25 28 55 32 T100 30'/><path d='M0 45 Q30 42 60 48 T100 45'/><path d='M0 60 Q25 58 55 62 T100 60'/></g></svg>") repeat-y center/80px 100%,
-      linear-gradient(180deg, #7a5020 0%, #a06830 30%, #8b5a28 60%, #6b4218 100%);
+      /* 纵向高光 */
+      linear-gradient(90deg,
+        rgba(40,0,0,0.7) 0%,
+        rgba(180,30,30,0.2) 15%,
+        rgba(255,220,100,0.5) 40%,
+        rgba(255,230,130,0.6) 50%,
+        rgba(255,220,100,0.5) 60%,
+        rgba(180,30,30,0.2) 85%,
+        rgba(40,0,0,0.7) 100%
+      ),
+      /* 金箍棒红金底（纵向） */
+      linear-gradient(180deg, #7a0000 0%, #c0182e 30%, #f5d76e 50%, #c0182e 70%, #7a0000 100%);
     border-radius: 12px;
     box-shadow:
-      inset 0 2px 5px rgba(255,230,180,0.4),
-      inset 0 -2px 6px rgba(0,0,0,0.5),
-      0 3px 10px rgba(0,0,0,0.4);
+      inset 2px 0 6px rgba(255,230,150,0.6),
+      inset -2px 0 8px rgba(60,0,0,0.7),
+      inset 0 2px 4px rgba(255,210,100,0.3),
+      inset 0 -2px 4px rgba(60,0,0,0.5),
+      0 3px 10px rgba(0,0,0,0.45),
+      0 0 6px rgba(255,200,50,0.2);
   }
 
-  /* 木杆两端金色金属箍（圆帽） */
+  /* 金箍棒两端金色紧箍（圆帽） */
   .name-scroll-rod::before,
   .name-scroll-rod::after {
     content: '';
@@ -685,10 +713,15 @@
     height: 10px;
     border-radius: 50%;
     background:
-      radial-gradient(ellipse at 30% 30%, #f5d76e 0%, #c9a227 50%, #8b6914 100%);
+      /* 紧箍咒：三道箍纹 */
+      repeating-linear-gradient(90deg,
+        #8b6914 0px, #d4a828 2px, #f5d76e 4px, #d4a828 6px, #8b6914 8px
+      ),
+      radial-gradient(ellipse at 30% 30%, #fff5c0 0%, #f5d76e 40%, #c9a227 70%, #6b4a05 100%);
     box-shadow:
-      0 1px 3px rgba(0,0,0,0.35),
-      inset 0 0 2px rgba(0,0,0,0.2);
+      inset 0 0 2px rgba(0,0,0,0.3),
+      0 1px 3px rgba(0,0,0,0.4),
+      0 0 5px rgba(255,200,50,0.3);
     z-index: 2;
   }
   .name-scroll-rod::before { top: 0; }
@@ -1624,159 +1657,6 @@
     </video>
     <div class="scroll-video-mask"></div>
 
-    <!-- 🐲 左侧金龙（盘旋朝上，精细 SVG 描金） -->
-    <svg class="scroll-dragon-left" viewBox="0 0 160 400" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="drgGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#5a3f06"/>
-          <stop offset="40%" stop-color="#b07a15"/>
-          <stop offset="55%" stop-color="#d4a828"/>
-          <stop offset="70%" stop-color="#b07a15"/>
-          <stop offset="100%" stop-color="#3d2805"/>
-        </linearGradient>
-      </defs>
-      <g fill="url(#drgGold)" fill-opacity="0.22" stroke="url(#drgGold)" stroke-width="2" opacity="1" stroke-linecap="round">
-        <!-- 龙身 S 型盘旋（加填充） -->
-        <path d="M80 380 Q60 340 90 320 Q120 300 80 270 Q40 240 90 215 Q140 190 90 160 Q40 130 95 100 Q145 70 105 45 Q85 25 115 22 L120 38 Q115 30 105 35 Q95 35 95 45 Q90 55 80 60 Q70 55 70 65 Q75 75 70 85 Q65 80 60 92 Q62 102 55 108 Q48 102 50 118 Q55 128 45 136 Q36 130 38 144 Q42 155 30 162 Q22 155 28 172 Q32 182 20 192 Q12 185 18 202 Q22 215 10 225 Q2 218 8 235 Q14 248 0 258 Q-10 250 -4 270 Q2 285 -10 298 Q-18 290 -14 310 Q-10 325 -24 338 Q-32 330 -26 350 Q-20 365 -34 378 Q-40 372 -36 392" stroke-width="3.2" fill-opacity="0.18"/>
-        <!-- 龙腹下沿 -->
-        <path d="M90 370 Q80 345 95 330" stroke-width="0.9"/>
-        <!-- 头部 -->
-        <path d="M115 22 Q125 10 140 15 Q155 22 148 40 Q140 52 128 48 Q118 44 115 22 Z" fill="url(#drgGold)" fill-opacity="0.15"/>
-        <!-- 龙角 -->
-        <path d="M128 12 Q132 -5 145 -12 Q155 -18 160 -8" stroke-width="1.5"/>
-        <path d="M132 10 Q140 -2 152 -5" stroke-width="0.9"/>
-        <!-- 龙须 -->
-        <path d="M125 40 Q110 60 100 80" stroke-width="1"/>
-        <path d="M130 42 Q125 68 118 95" stroke-width="0.7"/>
-        <path d="M128 44 Q140 70 155 85" stroke-width="0.6"/>
-        <!-- 眼睛 -->
-        <ellipse cx="140" cy="28" rx="3" ry="2.5" fill="#8b0000" fill-opacity="0.6" stroke="none"/>
-        <circle cx="141" cy="27" r="1" fill="#fff5c0" fill-opacity="0.8" stroke="none"/>
-        <!-- 鳞片（两列交错） -->
-        <g stroke-width="0.55" opacity="0.55">
-          <path d="M75 350 Q78 344 84 350 Q80 344 76 350"/>
-          <path d="M90 315 Q93 309 99 315"/>
-          <path d="M72 285 Q75 279 81 285"/>
-          <path d="M100 250 Q103 244 109 250"/>
-          <path d="M65 220 Q68 214 74 220"/>
-          <path d="M105 185 Q108 179 114 185"/>
-          <path d="M60 155 Q63 149 69 155"/>
-          <path d="M108 120 Q111 114 117 120"/>
-          <path d="M70 90 Q73 84 79 90"/>
-          <!-- 第二列 -->
-          <path d="M85 335 Q87 330 92 335" stroke-width="0.45"/>
-          <path d="M78 300 Q80 295 85 300" stroke-width="0.45"/>
-          <path d="M92 268 Q94 263 99 268" stroke-width="0.45"/>
-          <path d="M70 238 Q72 233 77 238" stroke-width="0.45"/>
-          <path d="M98 202 Q100 197 105 202" stroke-width="0.45"/>
-          <path d="M65 172 Q67 167 72 172" stroke-width="0.45"/>
-          <path d="M102 138 Q104 133 109 138" stroke-width="0.45"/>
-          <path d="M75 105 Q77 100 82 105" stroke-width="0.45"/>
-        </g>
-        <!-- 龙爪（3 只） -->
-        <g stroke-width="1.3">
-          <g transform="translate(80,260)">
-            <path d="M0 0 L-7 -13 M0 0 L0 -16 M0 0 L7 -13 M0 0 L10 -7" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(85,190)">
-            <path d="M0 0 L-6 -12 M0 0 L0 -15 M0 0 L6 -12" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(75,110)">
-            <path d="M0 0 L-7 -12 M0 0 L0 -15 M0 0 L7 -12" stroke-linecap="round"/>
-          </g>
-        </g>
-        <!-- 脊鳍 -->
-        <g stroke-width="0.8" opacity="0.4">
-          <path d="M78 300 Q82 290 86 300"/>
-          <path d="M70 260 Q74 250 78 260"/>
-          <path d="M65 215 Q69 205 73 215"/>
-          <path d="M72 165 Q76 155 80 165"/>
-          <path d="M82 115 Q86 105 90 115"/>
-        </g>
-        <!-- 尾巴 -->
-        <path d="M80 380 Q70 398 60 405 Q75 400 80 380" stroke-width="1.2"/>
-        <path d="M75 388 Q65 405 50 410" stroke-width="0.7"/>
-      </g>
-      <!-- 祥云陪衬 -->
-      <g fill="none" stroke="#b22222" stroke-width="0.7" opacity="0.25" stroke-linecap="round">
-        <path d="M40 40 Q50 28 65 32 Q75 22 88 30 Q100 25 105 40 Q102 52 90 54 L45 54 Q35 52 40 40 Z"/>
-        <path d="M50 200 Q60 190 72 194 Q82 185 94 192 Q105 188 108 202 Q105 212 95 214 L55 214 Q45 212 50 200 Z"/>
-      </g>
-    </svg>
-
-    <!-- 🔥 右侧金凤（展翅朝下，精细 SVG 描金） -->
-    <svg class="scroll-phoenix-right" viewBox="0 0 160 400" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="phoenixGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#4a0000"/>
-          <stop offset="30%" stop-color="#8b0000"/>
-          <stop offset="50%" stop-color="#b07a15"/>
-          <stop offset="70%" stop-color="#8b0000"/>
-          <stop offset="100%" stop-color="#2d0000"/>
-        </linearGradient>
-      </defs>
-      <g fill="url(#phoenixGold)" fill-opacity="0.22" stroke="url(#phoenixGold)" stroke-width="2" opacity="1" stroke-linecap="round">
-        <!-- 头部（实心填充加深） -->
-        <path d="M50 15 Q40 5 30 12 Q20 22 28 38 Q35 50 48 45 Q58 40 50 15 Z" fill="url(#phoenixGold)" fill-opacity="0.4"/>
-        <!-- 凤冠（3 根分叉） -->
-        <path d="M45 8 Q48 -10 55 -18 Q60 -25 68 -18" stroke-width="1.5"/>
-        <path d="M42 6 Q40 -5 35 -10" stroke-width="1"/>
-        <path d="M48 6 Q55 -5 60 -12" stroke-width="0.8"/>
-        <!-- 眼睛 -->
-        <ellipse cx="38" cy="22" rx="2.5" ry="2" fill="#8b0000" fill-opacity="0.6" stroke="none"/>
-        <circle cx="39" cy="21" r="0.8" fill="#fff5c0" fill-opacity="0.8" stroke="none"/>
-        <!-- 喙 -->
-        <path d="M28 32 L20 30 L25 38 Z" fill="#8b4513" fill-opacity="0.5"/>
-        <!-- 身体（加厚加宽 + 实心填充） -->
-        <path d="M45 45 Q35 60 40 85 Q50 115 75 125 Q105 135 120 160 Q100 145 80 135 Q55 125 50 105 Q45 85 55 65" stroke-width="2.4" fill-opacity="0.3"/>
-        <!-- 主翼（展开） -->
-        <path d="M60 65 Q30 55 -10 70 Q-40 82 -50 105" stroke-width="1.6"/>
-        <path d="M55 80 Q20 72 -20 95" stroke-width="1.1"/>
-        <path d="M52 95 Q15 92 -25 120" stroke-width="0.9"/>
-        <!-- 尾羽（7 根长尾 + 分叉） -->
-        <path d="M120 160 Q130 200 140 240 Q150 285 130 340 Q115 370 100 385" stroke-width="1.8"/>
-        <path d="M125 165 Q140 210 150 260 Q160 315 145 355 Q132 380 115 395" stroke-width="1.3"/>
-        <path d="M128 168 Q150 220 165 280 Q178 340 165 380 Q155 405 140 415" stroke-width="1"/>
-        <path d="M130 170 Q158 230 178 300 Q195 370 185 415" stroke-width="0.8"/>
-        <path d="M132 172 Q165 240 195 320 Q220 400 215 440" stroke-width="0.6"/>
-        <!-- 尾羽眼斑 -->
-        <g stroke-width="0.7" opacity="0.6">
-          <circle cx="130" cy="340" r="6" fill="none"/>
-          <circle cx="130" cy="340" r="3" fill="#c9a227" fill-opacity="0.4"/>
-          <circle cx="145" cy="375" r="5" fill="none"/>
-          <circle cx="145" cy="375" r="2.5" fill="#c9a227" fill-opacity="0.4"/>
-          <circle cx="165" cy="405" r="4.5" fill="none"/>
-          <circle cx="165" cy="405" r="2" fill="#c9a227" fill-opacity="0.4"/>
-          <circle cx="185" cy="430" r="3.5" fill="none"/>
-        </g>
-        <!-- 颈部羽毛 -->
-        <g stroke-width="0.6" opacity="0.5">
-          <path d="M42 55 Q30 65 25 75"/>
-          <path d="M45 62 Q35 75 30 88"/>
-          <path d="M48 70 Q40 85 35 100"/>
-        </g>
-        <!-- 腹部羽毛 -->
-        <g stroke-width="0.55" opacity="0.45">
-          <path d="M60 110 Q55 120 50 130"/>
-          <path d="M70 120 Q65 135 58 150"/>
-          <path d="M80 135 Q75 150 68 165"/>
-        </g>
-        <!-- 凤爪 -->
-        <g stroke-width="1">
-          <path d="M100 150 L95 165 M102 152 L102 168 M104 152 L110 165" stroke-linecap="round"/>
-        </g>
-        <!-- 背部装饰羽 -->
-        <g stroke-width="0.7" opacity="0.45">
-          <path d="M65 105 Q75 100 82 108"/>
-          <path d="M75 115 Q85 112 92 120"/>
-        </g>
-      </g>
-      <!-- 祥云陪衬 -->
-      <g fill="none" stroke="#b22222" stroke-width="0.7" opacity="0.25" stroke-linecap="round">
-        <path d="M90 50 Q100 40 115 44 Q125 34 138 42 Q150 37 155 52 Q152 62 142 64 L95 64 Q85 62 90 50 Z"/>
-        <path d="M85 210 Q95 200 108 204 Q118 194 130 202 Q142 197 145 212 Q142 222 132 224 L90 224 Q80 222 85 210 Z"/>
-      </g>
-    </svg>
     <!-- 卷轴内部四角：龙凤如意纹（帝王版！） -->
     <!-- 左上：龙首卷草纹 -->
     <svg class="corner tl" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
