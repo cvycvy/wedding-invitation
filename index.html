@@ -437,20 +437,22 @@
 
   /* ========== 卷轴内部真龙真凤 ========== */
 
-  /* 视频纹理层（低透明度，做圣旨纸纹） */
+  /* 视频纹理层（高可见度，先保证能看见龙） */
   .scroll-video-bg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center top;
+    object-position: center center;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.90;
-    mix-blend-mode: overlay;
-    filter: saturate(1.4) contrast(1.25) brightness(1.20);
+    opacity: 0.95;
+    background: transparent;
+    mix-blend-mode: normal;
+    filter: saturate(1.6) contrast(1.35) brightness(1.25);
     transform: scaleY(-1);
+    -webkit-transform: scaleY(-1);
   }
   .scroll-video-mask {
     position: absolute;
