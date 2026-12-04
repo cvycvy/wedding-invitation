@@ -443,13 +443,13 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     object-position: center;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.88;
+    opacity: 0.90;
     mix-blend-mode: overlay;
-    filter: saturate(1.4) contrast(1.25) brightness(1.2);
+    filter: saturate(1.4) contrast(1.25) brightness(1.20);
   }
   .scroll-video-mask {
     position: absolute;
@@ -1153,7 +1153,7 @@
 <div class="bg-layer"></div>
 <!-- 视频背景层（最底层，6.9MB 帝王龙凤素材） -->
 <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="">
-  <source src="wedding-bg-vjshi.mp4" type="video/mp4">
+  <source src="wedding-bg.mp4" type="video/mp4">
 </video>
 <!-- 视频暗化遮罩（上面叠 bg-layer，让视频不抢文字） -->
 <div class="bg-video-overlay"></div>
@@ -1669,7 +1669,7 @@
   <div class="scroll-body">
     <!-- 🐲 卷轴内部龙凤视频纹理（低透明度，做圣旨纸纹） -->
     <video class="scroll-video-bg" autoplay muted loop playsinline preload="auto">
-      <source src="wedding-bg-vjshi.mp4" type="video/mp4">
+      <source src="wedding-bg.mp4" type="video/mp4">
     </video>
     <div class="scroll-video-mask"></div>
 
