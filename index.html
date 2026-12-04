@@ -450,6 +450,7 @@
     opacity: 0.90;
     mix-blend-mode: overlay;
     filter: saturate(1.4) contrast(1.25) brightness(1.20);
+    transform: scaleY(-1);
   }
   .scroll-video-mask {
     position: absolute;
@@ -2078,7 +2079,7 @@
   <div class="scroll-rod bottom"><span class="ferrule-left"></span><span class="ferrule-right"></span></div>
 </div>
 
-<audio id="bgm" src="bgm_gugong.m4a" loop preload="auto"></audio>
+<audio id="bgm" src="bgm_gugong.m4a" loop preload="auto" muted playsinline webkit-playsinline></audio>
 <button id="bgmBtn" aria-label="背景音乐开关">&#9834;</button>
 <script>
   // ========== 金粉粒子（装逼核心！） ==========
@@ -2221,59 +2222,56 @@
     window.addEventListener('pageshow', kick);
   })();
 
-  // ========== 背景音乐（首次触屏自动播放 + 右上角音符开关） ==========
+  // ========== 背景音乐（iOS muted 自动播 + 首次触模解锁声音） ==========
   (function bgmSetup() {
     const bgm = document.getElementById('bgm');
     const btn = document.getElementById('bgmBtn');
     if (!bgm || !btn) return;
     let userPaused = false;
+    let firstTouch = false;
     const upd = () => btn.classList.toggle('playing', !bgm.paused);
     function autoStart() {
-      if (userPaused || !bgm.paused) return;
-      bgm.volume = 0.75;
+      if (userPaused) return;
+      if (!bgm.paused) return;
       bgm.play().then(upd).catch(() => {});
     }
-    // 三重保险：事件监听 + 循环重试 30s
+    // 立即开跑（muted 模式 iOS 允许）
     bgm.addEventListener('canplay', autoStart, { once: true });
-    window.addEventListener('load', () => setTimeout(autoStart, 200));
-    document.addEventListener('touchstart', autoStart, { passive: true });
-    document.addEventListener('click', autoStart);
-    window.addEventListener('pageshow', autoStart);
-    // 强制循环重试（iOS/微信/支付宝容器必被策略拦）
-    let bgmRetries = 0;
-    const bgmInt = setInterval(() => {
-      if (bgmRetries++ > 60 || !bgm.paused) { clearInterval(bgmInt); return; }
+    window.addEventListener('load', () => setTimeout(autoStart, 100));
+    // 循环兜底 30s
+    let retries = 0;
+    const int = setInterval(() => {
+      if (retries++ > 60 || !bgm.paused) { clearInterval(int); return; }
       autoStart();
-    }, 500);
-    function bgmKick() {
-      if (userPaused) return;
-      if (bgm.readyState < 2) return;
-      autoStart();
+    }, 400);
+    // 首次触摸 → 解锁声音（iOS 策略必须用户手势才能 unmute）
+    function unlock(e) {
+      if (firstTouch) return;
+      firstTouch = true;
+      bgm.muted = false;
+      bgm.volume = 0.8;
+      if (bgm.paused) autoStart();
+      document.removeEventListener('touchstart', unlock);
+      document.removeEventListener('click', unlock);
     }
-    ['touchstart','touchend','scroll','click','load','canplay'].forEach(ev =>
-      document.addEventListener(ev, bgmKick, { passive: true }));
+    document.addEventListener('touchstart', unlock, { passive: true });
+    document.addEventListener('click', unlock);
+    // 显隐切换
     bgm.addEventListener('play', upd);
     bgm.addEventListener('pause', upd);
-    let last = 0;
-    function btnAct(e) {
+    btn.addEventListener('touchstart', function(e) {
       e.stopPropagation();
-      const n = Date.now();
-      if (n - last < 600) return; // 防 touch+click 双触发
-      last = n;
-      if (bgm.paused) {
-        userPaused = false;
-        bgm.volume = 0.8;
-        bgm.play().then(upd).catch(() => {});
-      } else {
-        userPaused = true;
-        bgm.pause();
-        upd();
-      }
-    }
-    btn.addEventListener('touchstart', btnAct, { passive: true });
-    btn.addEventListener('click', btnAct);
-    bgm.addEventListener('play', upd);
-    bgm.addEventListener('pause', upd);
+      const now = Date.now();
+      if (now - (this._last || 0) < 500) return;
+      this._last = now;
+      if (bgm.paused) { userPaused = false; bgm.muted = false; bgm.volume = 0.8; autoStart(); }
+      else { userPaused = true; bgm.pause(); upd(); }
+    }, { passive: true });
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (bgm.paused) { userPaused = false; bgm.muted = false; bgm.volume = 0.8; autoStart(); }
+      else { userPaused = true; bgm.pause(); upd(); }
+    });
   })();
 </script>
 
