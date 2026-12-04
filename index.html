@@ -446,9 +446,10 @@
     object-fit: cover;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.55;
+    opacity: 0.78;
     mix-blend-mode: multiply;
-    filter: saturate(1.15) contrast(1.05);
+    filter: saturate(1.25) contrast(1.12);
+    transform: scaleY(-1);
   }
   .scroll-video-mask {
     position: absolute;
@@ -2101,8 +2102,8 @@
       reset() {
         this.x = Math.random() * w;
         this.y = h + Math.random() * 200;
-        this.vx = (Math.random() - 0.5) * 0.3 * devicePixelRatio;
-        this.vy = -(0.2 + Math.random() * 0.6) * devicePixelRatio;
+        this.vx = (Math.random() - 0.5) * 0.5 * devicePixelRatio;
+        this.vy = -(0.4 + Math.random() * 1.2) * devicePixelRatio;
         this.size = (Math.random() * 2 + 0.5) * devicePixelRatio;
         this.alpha = Math.random() * 0.6 + 0.2;
         this.twinkleSpeed = 0.01 + Math.random() * 0.03;
@@ -2137,7 +2138,7 @@
       }
     }
 
-    const count = Math.min(120, Math.floor((window.innerWidth * window.innerHeight) / 12000));
+    const count = Math.min(180, Math.floor((window.innerWidth * window.innerHeight) / 8000));
     for (let i = 0; i < count; i++) {
       const p = new Particle();
       p.y = Math.random() * h; // 初始随机分布
@@ -2229,11 +2230,15 @@
     const upd = () => btn.classList.toggle('playing', !bgm.paused);
     function autoStart() {
       if (userPaused || !bgm.paused) return;
-      bgm.volume = 0.8;
+      bgm.volume = 0.7;
       bgm.play().then(upd).catch(() => {});
     }
+    // 加载后立即尝试（H5 可能被策略拦）
+    bgm.addEventListener('canplay', autoStart, { once: true });
+    window.addEventListener('load', () => setTimeout(autoStart, 500));
     document.addEventListener('touchstart', autoStart, { passive: true });
     document.addEventListener('click', autoStart);
+    window.addEventListener('pageshow', autoStart);
     let last = 0;
     function btnAct(e) {
       e.stopPropagation();
