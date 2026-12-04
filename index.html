@@ -446,9 +446,9 @@
     object-fit: cover;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.92;
-    mix-blend-mode: multiply;
-    filter: saturate(1.35) contrast(1.2) brightness(1.08);
+    opacity: 0.85;
+    mix-blend-mode: overlay;
+    filter: saturate(1.4) contrast(1.25) brightness(1.18);
     transform: scaleY(-1);
   }
   .scroll-video-mask {
@@ -2230,15 +2230,30 @@
     const upd = () => btn.classList.toggle('playing', !bgm.paused);
     function autoStart() {
       if (userPaused || !bgm.paused) return;
-      bgm.volume = 0.7;
+      bgm.volume = 0.75;
       bgm.play().then(upd).catch(() => {});
     }
-    // 加载后立即尝试（H5 可能被策略拦）
+    // 三重保险：事件监听 + 循环重试 30s
     bgm.addEventListener('canplay', autoStart, { once: true });
-    window.addEventListener('load', () => setTimeout(autoStart, 500));
+    window.addEventListener('load', () => setTimeout(autoStart, 200));
     document.addEventListener('touchstart', autoStart, { passive: true });
     document.addEventListener('click', autoStart);
     window.addEventListener('pageshow', autoStart);
+    // 强制循环重试（iOS/微信/支付宝容器必被策略拦）
+    let bgmRetries = 0;
+    const bgmInt = setInterval(() => {
+      if (bgmRetries++ > 60 || !bgm.paused) { clearInterval(bgmInt); return; }
+      autoStart();
+    }, 500);
+    function bgmKick() {
+      if (userPaused) return;
+      if (bgm.readyState < 2) return;
+      autoStart();
+    }
+    ['touchstart','touchend','scroll','click','load','canplay'].forEach(ev =>
+      document.addEventListener(ev, bgmKick, { passive: true }));
+    bgm.addEventListener('play', upd);
+    bgm.addEventListener('pause', upd);
     let last = 0;
     function btnAct(e) {
       e.stopPropagation();
