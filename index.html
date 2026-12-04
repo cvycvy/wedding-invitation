@@ -447,9 +447,8 @@
     object-position: center 25%;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.72;
+    /* iOS WebView 中 filter/opacity 会破坏 mix-blend-mode，导致视频黑底直接盖住纸色 */
     mix-blend-mode: overlay;
-    filter: saturate(1.8) contrast(1.5) brightness(1.35);
     transform: scaleY(-1);
     -webkit-transform: scaleY(-1);
   }
@@ -507,7 +506,7 @@
       /* 纸张纤维纹理（横向细丝） */
       repeating-linear-gradient(0deg, rgba(139,69,19,0.028) 0px, rgba(139,69,19,0.028) 1px, transparent 1px, transparent 5px),
       /* 圣旨纸底色（淡雅米白，让龙凤视频透出来） */
-      linear-gradient(180deg, #fcf5e6 0%, #f9eed6 8%, #f6e8c8 35%, #f5e7c4 50%, #f6e8c8 65%, #f9eed6 92%, #fcf5e6 100%);
+      linear-gradient(180deg, #f9eed2 0%, #f5e6bc 8%, #f0dca6 35%, #efd7a0 50%, #f0dca6 65%, #f5e6bc 92%, #f9eed2 100%);
     padding: 40px 32px 50px;
     position: relative;
     box-shadow:
