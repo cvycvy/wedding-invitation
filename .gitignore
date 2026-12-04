@@ -6,3 +6,5 @@ debug.log
 _scan_music.py
 bgm_east.mp3
 *.log
+_get_gugong.py
+_gugong*
