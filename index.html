@@ -437,7 +437,7 @@
 
   /* ========== 卷轴内部真龙真凤 ========== */
 
-  /* 视频纹理层：overlay融合纸色（避免normal透黑底） */
+  /* 视频纹理层：金底视频（ffmpeg源头处理），普通透明度叠加 */
   .scroll-video-bg {
     position: absolute;
     inset: 0;
@@ -447,8 +447,8 @@
     object-position: center 25%;
     z-index: 0;
     pointer-events: none;
-    /* iOS WebView 中 filter/opacity 会破坏 mix-blend-mode，导致视频黑底直接盖住纸色 */
-    mix-blend-mode: overlay;
+    /* 源头已用ffmpeg把黑底screen混合成金底，不依赖浏览器mix-blend-mode（iOS上不可靠） */
+    opacity: 0.85;
     transform: scaleY(-1);
     -webkit-transform: scaleY(-1);
   }
@@ -1665,7 +1665,7 @@
   <div class="scroll-body">
     <!-- 🐲 卷轴内部龙凤视频纹理（低透明度，做圣旨纸纹） -->
     <video class="scroll-video-bg" autoplay muted loop playsinline preload="auto">
-      <source src="wedding-bg.mp4" type="video/mp4">
+      <source src="wedding-bg-gold.mp4" type="video/mp4">
     </video>
     <div class="scroll-video-mask"></div>
 
