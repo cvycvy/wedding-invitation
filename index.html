@@ -1153,7 +1153,7 @@
 <!-- 背景（装逼豪华版） -->
 <div class="bg-layer"></div>
 <!-- 视频背景层（最底层，6.9MB 帝王龙凤素材） -->
-<video class="bg-video" autoplay muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" preload="auto" poster="">
+<video class="bg-video" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" x5-video-player-type="h5" preload="auto" poster="" playsInline>
   <source src="wedding-bg.mp4" type="video/mp4">
 </video>
 <!-- 视频暗化遮罩（上面叠 bg-layer，让视频不抢文字） -->
@@ -1669,7 +1669,7 @@
   <!-- 卷轴主体 -->
   <div class="scroll-body">
     <!-- 🐲 卷轴内部龙凤视频纹理（低透明度，做圣旨纸纹） -->
-    <video class="scroll-video-bg" autoplay muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" preload="auto">
+    <video class="scroll-video-bg" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" x5-video-player-type="h5" preload="auto" playsInline>
       <source src="wedding-bg-gold.mp4" type="video/mp4">
     </video>
     <div class="scroll-video-mask"></div>
@@ -2079,7 +2079,7 @@
   <div class="scroll-rod bottom"><span class="ferrule-left"></span><span class="ferrule-right"></span></div>
 </div>
 
-<audio id="bgm" src="bgm_gugong.m4a" autoplay loop preload="auto" muted playsinline webkit-playsinline></audio>
+<audio id="bgm" src="bgm_gugong.m4a" autoplay="autoplay" loop="loop" preload="auto" muted="muted" playsinline="playsinline" webkit-playsinline="webkit-playsinline"></audio>
 <button id="bgmBtn" aria-label="背景音乐开关">&#9834;</button>
 <script>
   // ========== 金粉粒子（装逼核心！） ==========
@@ -2194,117 +2194,135 @@
     }, 1800);
   })();
 
-  // ========== 视频自动播放保险（鸿蒙/微信/安卓通用！） ==========
+  // ========== 视频自动播放（鸿蒙/微信/安卓/iOS收敛版） ==========
+  // 单一状态机：只做 muted=true + play()，不再反复改 attribute
+  // HTML 属性已写死：autoplay="autoplay" muted="muted" playsinline="playsinline"
   (function ensureVideosPlay() {
     const vids = Array.from(document.querySelectorAll('video'));
     if (!vids.length) return;
-    let retryTimer = null, retryCount = 0;
-    function kick() {
-      vids.forEach(v => {
-        v.muted = true;
-        v.setAttribute('autoplay', '');
-        v.setAttribute('playsinline', '');
-        v.setAttribute('webkit-playsinline', '');
-        v.setAttribute('x5-playsinline', '');
-        if (v.paused) {
-          const p = v.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => {});
-          }
-        }
-      });
+
+    // 核心：play() 前确保 muted，然后调用 play()（Promise 忽略错误）
+    function safePlay(v) {
+      if (!v || v.ended) return;
+      v.muted = true;                      // muted 是 autoplay policy 唯一硬要求
+      v.autoplay = true;                   // 确保 autoplay 属性存在（某些 WebView 需 JS 同步）
+      // playInline() JS 方法（Harmony ArkWeb / 微信 X5 / iOS 都认）
+      if (typeof v.playInline === 'function') { try { v.playInline(); } catch(_){} }
+      try { v.play().catch(() => {}); } catch(_) {}
     }
-    // 多种时机触发：鸿蒙 WebView 对时机很敏感
-    const scheduleKick = () => { kick(); setTimeout(kick, 100); setTimeout(kick, 500); setTimeout(kick, 1500); };
-    scheduleKick();
-    // 视频加载事件
+    function playAll() { vids.forEach(safePlay); }
+
+    // 阶段1：页面生命周期的多个时机（鸿蒙 WebView 启动慢）
+    const tryAll = () => { playAll(); setTimeout(playAll, 200); setTimeout(playAll, 800); setTimeout(playAll, 2000); };
+    tryAll();                                              // 脚本执行立刻
+    if (document.readyState === 'complete') tryAll();
+    else window.addEventListener('load', tryAll, { once: true });
+    document.addEventListener('DOMContentLoaded', tryAll, { once: true });
+    document.addEventListener('pageshow', tryAll, { once: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tryAll(); });
+
+    // 阶段2：视频自身事件
     vids.forEach(v => {
-      v.addEventListener('loadeddata', kick);
-      v.addEventListener('canplay', kick);
-      v.addEventListener('pause', kick);
-      v.addEventListener('timeupdate', kick);
-      v.addEventListener('suspend', kick);
-      v.addEventListener('stalled', kick);
-      v.addEventListener('emptied', kick);
+      ['loadeddata','canplay','playing','pause','timeupdate','suspend','stalled'].forEach(ev =>
+        v.addEventListener(ev, playAll, { passive: true })
+      );
+      v.addEventListener('error', () => { /* 视频加载失败不做任何事 */ });
     });
-    // 页面/可见性事件
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleKick(); });
-    document.addEventListener('pageshow', scheduleKick);
-    document.addEventListener('DOMContentLoaded', scheduleKick);
-    if (document.readyState === 'complete') scheduleKick();
-    // 用户交互（覆盖各种事件类型，鸿蒙用 pointer events）
-    ['touchstart', 'touchend', 'touchmove', 'pointerdown', 'pointermove', 'mousedown', 'mousemove', 'scroll', 'click'].forEach(ev =>
-      document.addEventListener(ev, kick, { passive: true, once: true })
+
+    // 阶段3：用户首次交互 → 消耗手势强制 play()
+    // preventDefault 会"消耗"用户手势，让同步 play() 在鸿蒙/iOS 上也能成功
+    function onFirstGesture(e) {
+      try { e.preventDefault(); } catch(_) {}
+      playAll();
+      // 消耗一次即可，之后 HTML autoplay 属性会接管
+      ['touchstart','touchend','touchmove','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
+        document.removeEventListener(ev, onFirstGesture, true)
+      );
+    }
+    ['touchstart','touchend','touchmove','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
+      document.addEventListener(ev, onFirstGesture, { passive: false, capture: true })
     );
-    // 兜底：持续重试 15 秒
-    retryTimer = setInterval(() => {
-      if (retryCount++ > 60) { clearInterval(retryTimer); return; }
-      kick();
+    window.addEventListener('scroll', playAll, { passive: true, once: true });
+
+    // 阶段4：兜底重试 15 秒（不做无限重试）
+    let tries = 0;
+    const timer = setInterval(() => {
+      let allPlaying = vids.every(v => !v.paused && v.readyState >= 2);
+      if (allPlaying || tries++ > 60) { clearInterval(timer); return; }
+      playAll();
     }, 250);
   })();
 
-  // ========== 背景音乐（鸿蒙/微信/iOS muted自动播 + 首次交互解锁声音） ==========
+  // ========== 背景音乐（收敛版：muted自动播 → 首次交互解锁声音） ==========
+  // 单一状态：HTML 已写 autoplay="autoplay" muted="muted" — JS 只 play() 不反复改 attribute
   (function bgmSetup() {
     const bgm = document.getElementById('bgm');
     const btn = document.getElementById('bgmBtn');
     if (!bgm || !btn) return;
     let userPaused = false;
-    let firstTouch = false;
     const upd = () => btn.classList.toggle('playing', !bgm.paused);
-    function autoStart() {
-      if (userPaused) return;
-      if (!bgm.paused) return;
-      // 确保 muted 状态（鸿蒙/iOS 必须 muted 才能自动播）
-      if (bgm.muted !== true) bgm.muted = true;
-      const p = bgm.play();
-      if (p && typeof p.then === 'function') p.then(upd).catch(() => {});
+
+    function safeBgmPlay() {
+      if (userPaused || !bgm.paused) return;
+      bgm.muted = true;     // autoplay policy 硬要求
+      bgm.autoplay = true;
+      try { bgm.play().then(upd).catch(() => {}); } catch(_) {}
     }
-    // 立即开跑（muted 模式所有移动端都允许）
-    bgm.addEventListener('canplay', autoStart, { once: true });
-    bgm.addEventListener('loadeddata', autoStart, { once: true });
-    window.addEventListener('load', () => { autoStart(); setTimeout(autoStart, 200); setTimeout(autoStart, 1000); });
-    document.addEventListener('DOMContentLoaded', () => { autoStart(); setTimeout(autoStart, 500); });
-    if (document.readyState !== 'loading') { autoStart(); }
-    // 页面切回可见时重试
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { autoStart(); setTimeout(autoStart, 300); } });
-    window.addEventListener('pageshow', () => { autoStart(); setTimeout(autoStart, 300); });
-    // 循环兜底重试 15 秒（鸿蒙 WebView 启动慢）
-    let retries = 0;
-    const int = setInterval(() => {
-      if (retries++ > 60 || !bgm.paused) { clearInterval(int); return; }
-      autoStart();
-    }, 250);
-    // 首次交互 → 解锁声音（鸿蒙/iOS 策略）
-    function unlock() {
-      if (firstTouch) return;
-      firstTouch = true;
-      bgm.muted = false;
-      bgm.volume = 0.8;
-      if (bgm.paused) autoStart();
-      // 解锁后移除所有 unlock 监听
+
+    // 阶段1：多时机自动尝试 muted 播放
+    const tryAll = () => { safeBgmPlay(); setTimeout(safeBgmPlay, 200); setTimeout(safeBgmPlay, 1000); };
+    tryAll();
+    bgm.addEventListener('canplay', tryAll, { once: true });
+    bgm.addEventListener('loadeddata', tryAll, { once: true });
+    window.addEventListener('load', tryAll, { once: true });
+    if (document.readyState !== 'loading') tryAll();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tryAll(); });
+    window.addEventListener('pageshow', tryAll, { once: true });
+
+    // 阶段2：用户首次交互 → 解锁声音（关键！鸿蒙/iOS 必须有用户手势才能 unmute）
+    function onFirstGesture() {
+      if (bgm.muted && !userPaused) {
+        bgm.muted = false;
+        bgm.volume = 0.8;
+        if (bgm.paused) safeBgmPlay();
+        upd();
+      }
       ['touchstart','touchend','click','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
-        document.removeEventListener(ev, unlock, true)
+        document.removeEventListener(ev, onFirstGesture, true)
       );
     }
     ['touchstart','touchend','click','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
-      document.addEventListener(ev, unlock, { passive: true, once: true, capture: true })
+      document.addEventListener(ev, onFirstGesture, { passive: true, capture: true, once: true })
     );
-    // 显隐切换
+
+    // 阶段3：兜底 15s 自动播（muted 模式，BGM 先不出声）
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (userPaused || !bgm.paused || tries++ > 60) { clearInterval(timer); return; }
+      safeBgmPlay();
+    }, 250);
+
+    // 真实状态 → UI
     bgm.addEventListener('play', upd);
     bgm.addEventListener('pause', upd);
+
+    // 显隐按钮（touchstart + click 双重防重复）
+    function toggle(e) {
+      if (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }
+      if (bgm.paused) {
+        userPaused = false; bgm.muted = false; bgm.volume = 0.8; safeBgmPlay();
+      } else {
+        userPaused = true; bgm.pause(); upd();
+      }
+    }
+    let lastTap = 0;
     btn.addEventListener('touchstart', function(e) {
-      e.stopPropagation();
       const now = Date.now();
-      if (now - (this._last || 0) < 500) return;
-      this._last = now;
-      if (bgm.paused) { userPaused = false; bgm.muted = false; bgm.volume = 0.8; autoStart(); }
-      else { userPaused = true; bgm.pause(); upd(); }
-    }, { passive: true });
-    btn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      if (bgm.paused) { userPaused = false; bgm.muted = false; bgm.volume = 0.8; autoStart(); }
-      else { userPaused = true; bgm.pause(); upd(); }
-    });
+      if (now - lastTap < 400) return;
+      lastTap = now;
+      toggle(e);
+    }, { passive: false });
+    btn.addEventListener('click', toggle);
   })();
 </script>
 
