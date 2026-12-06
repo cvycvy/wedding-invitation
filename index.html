@@ -14,13 +14,20 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  /* ⚠️ 背景色只能给 html：body 若有同色不透明背景，会把 z-index:-2 的全屏视频层整块盖住
+     （body 背景在绘制顺序上晚于负 z-index 子元素 → 视频永久不可见） */
+  html {
+    background: #1a0a0a;
+  }
   html, body {
     width: 100%;
     min-height: 100vh;
-    background: #1a0a0a;
     overflow-x: hidden;
     font-family: 'Noto Serif SC', 'ZCOOL XiaoWei', serif;
     color: #3d1f00;
+  }
+  body {
+    background: transparent;
   }
 
   /* ========== 背景层（装逼豪华版） ========== */
@@ -1153,8 +1160,8 @@
 <!-- 背景（装逼豪华版） -->
 <div class="bg-layer"></div>
 <!-- 视频背景层（最底层，6.9MB 帝王龙凤素材） -->
-<video class="bg-video" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" x5-video-player-type="h5" preload="auto" poster="" playsInline>
-  <source src="wedding-bg.mp4" type="video/mp4">
+<video class="bg-video" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" x5-video-player-type="h5" preload="auto" playsInline>
+  <source src="wedding-bg.mp4?v=6" type="video/mp4">
 </video>
 <!-- 视频暗化遮罩（上面叠 bg-layer，让视频不抢文字） -->
 <div class="bg-video-overlay"></div>
@@ -2079,7 +2086,7 @@
   <div class="scroll-rod bottom"><span class="ferrule-left"></span><span class="ferrule-right"></span></div>
 </div>
 
-<audio id="bgm" src="bgm_gugong.m4a" autoplay="autoplay" loop="loop" preload="auto" muted="muted" playsinline="playsinline" webkit-playsinline="webkit-playsinline"></audio>
+<audio id="bgm" src="bgm_gugong.m4a?v=6" autoplay="autoplay" loop="loop" preload="auto" muted="muted" playsinline="playsinline" webkit-playsinline="webkit-playsinline"></audio>
 <button id="bgmBtn" aria-label="背景音乐开关">&#9834;</button>
 <script>
   // ========== 金粉粒子（装逼核心！） ==========
@@ -2205,6 +2212,7 @@
     function safePlay(v) {
       if (!v || v.ended) return;
       v.muted = true;                      // muted 是 autoplay policy 唯一硬要求
+      if (!v.hasAttribute('muted')) v.setAttribute('muted', '');  // 部分鸿蒙内核只认 attribute
       v.autoplay = true;                   // 确保 autoplay 属性存在（某些 WebView 需 JS 同步）
       // playInline() JS 方法（Harmony ArkWeb / 微信 X5 / iOS 都认）
       if (typeof v.playInline === 'function') { try { v.playInline(); } catch(_){} }
@@ -2235,11 +2243,11 @@
       try { e.preventDefault(); } catch(_) {}
       playAll();
       // 消耗一次即可，之后 HTML autoplay 属性会接管
-      ['touchstart','touchend','touchmove','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
+      ['touchstart','touchend','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
         document.removeEventListener(ev, onFirstGesture, true)
       );
     }
-    ['touchstart','touchend','touchmove','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
+    ['touchstart','touchend','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
       document.addEventListener(ev, onFirstGesture, { passive: false, capture: true })
     );
     window.addEventListener('scroll', playAll, { passive: true, once: true });
