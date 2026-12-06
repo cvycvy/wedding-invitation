@@ -2261,17 +2261,18 @@
     }, 1800);
   })();
 
-  // ========== 视频自动播放（鸿蒙/微信/安卓/iOS收敛版） ==========
-  // 单一状态机：只做 muted=true + play()，不再反复改 attribute
-  // HTML 属性已写死：autoplay="autoplay" muted="muted" playsinline="playsinline"
+  // ========== 视频自动播放（三星/华为/鸿蒙/微信/iOS 全兼容） ==========
   (function ensureVideosPlay() {
     const vids = Array.from(document.querySelectorAll('video'));
     if (!vids.length) return;
 
-    // 核心：幂等守卫 — 已在播放就跳过，绝不让 play() 正反馈循环
+    function allPlaying() {
+      return vids.every(v => !v.paused && v.readyState >= 2);
+    }
+    // 幂等守卫 — 已在播放就跳过，绝不让 play() 正反馈循环
     function safePlay(v) {
       if (!v || v.ended) return;
-      if (!v.paused && v.readyState >= 2) return;  // ✅ 关键：已播就不再调
+      if (!v.paused && v.readyState >= 2) return;
       v.muted = true;
       v.autoplay = true;
       if (typeof v.playInline === 'function') { try { v.playInline(); } catch(_){} }
@@ -2279,16 +2280,16 @@
     }
     function playAll() { vids.forEach(safePlay); }
 
-    // 阶段1：页面生命周期（鸿蒙 WebView 启动慢）
+    // 阶段1：页面生命周期多时机
     const tryAll = () => { playAll(); setTimeout(playAll, 300); setTimeout(playAll, 1200); setTimeout(playAll, 3000); };
     tryAll();
     if (document.readyState === 'complete') tryAll();
     else window.addEventListener('load', tryAll, { once: true });
     document.addEventListener('DOMContentLoaded', tryAll, { once: true });
-    document.addEventListener('pageshow', tryAll, { once: true });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) playAll(); });
+    document.addEventListener('pageshow', tryAll);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { rearm(); playAll(); } });
 
-    // 阶段2：视频自身事件 — ✅ 只绑低频事件，删掉 timeupdate/playing/pause
+    // 阶段2：视频低频事件（不绑 timeupdate，避免高频 play() 闪屏）
     vids.forEach(v => {
       ['loadeddata','canplay','suspend'].forEach(ev =>
         v.addEventListener(ev, playAll, { once: true })
@@ -2296,90 +2297,107 @@
       v.addEventListener('error', () => {});
     });
 
-    // 阶段3：用户首次交互 — ✅ 不 preventDefault（避免阻止滚动导致抖动），once:true 自动移除
-    function onFirstGesture() { playAll(); }
-    document.addEventListener('touchstart', onFirstGesture, { passive: true, once: true });
-    document.addEventListener('pointerdown', onFirstGesture, { passive: true, once: true });
-    document.addEventListener('scroll', playAll, { passive: true, once: true });
-
-    // 阶段4：兜底 12 秒 — ✅ 有幂等守卫 + 停止条件后不再触发
-    let tries = 0;
-    const timer = setInterval(() => {
-      let allPlaying = vids.every(v => !v.paused && v.readyState >= 2);
-      if (allPlaying || tries++ > 48) { clearInterval(timer); return; }
+    // ✅ 阶段3：用户手势 — 持续监听直到全部播放成功
+    // 之前用 once:true 只试一次，三星/华为严格策略下首次 play() 被拒就永远没重试
+    const GESTURES = ['touchstart','touchend','click','pointerdown','mousedown','keydown','scroll'];
+    function onGesture() {
       playAll();
-    }, 250);
+      if (allPlaying()) {
+        GESTURES.forEach(ev => document.removeEventListener(ev, onGesture, true));
+      }
+    }
+    GESTURES.forEach(ev => document.addEventListener(ev, onGesture, { passive: true, capture: true }));
+
+    // ✅ 阶段4：30s 兜底 + 回前台重新武装（微信/三星切后台会冻结定时器）
+    let timer = null, tries = 0;
+    function tick() {
+      if (allPlaying() || ++tries > 120) { if (timer) { clearInterval(timer); timer = null; } return; }
+      playAll();
+    }
+    function rearm() {
+      if (allPlaying()) return;
+      if (timer) clearInterval(timer);
+      tries = 0;
+      timer = setInterval(tick, 250);
+    }
+    rearm();
   })();
 
-  // ========== 背景音乐（收敛版：muted自动播 → 首次交互解锁声音） ==========
-  // 单一状态：HTML 已写 autoplay="autoplay" muted="muted" — JS 只 play() 不反复改 attribute
+  // ========== 背景音乐（三星/华为修复版） ==========
   (function bgmSetup() {
     const bgm = document.getElementById('bgm');
     const btn = document.getElementById('bgmBtn');
     if (!bgm || !btn) return;
     let userPaused = false;
-    const upd = () => btn.classList.toggle('playing', !bgm.paused);
+    let lastTap = 0;
+    bgm.volume = 0.8;
+    // 按钮只在"真正出声"时旋转
+    const upd = () => btn.classList.toggle('playing', !bgm.paused && !bgm.muted);
 
+    // ✅ 根因修复：不再强制 muted=true —— 之前手势解锁后 safeBgmPlay 把声音重新静音，
+    //    导致三星/华为"音乐一直没自动响"（播了但无声，且解锁监听已移除，永不恢复）
     function safeBgmPlay() {
       if (userPaused || !bgm.paused) return;
-      bgm.muted = true;     // autoplay policy 硬要求
-      bgm.autoplay = true;
       try { bgm.play().then(upd).catch(() => {}); } catch(_) {}
     }
 
-    // 阶段1：多时机自动尝试 muted 播放
+    // 阶段1：muted 自动播（HTML autoplay 属性 + JS 多时机兜底）
     const tryAll = () => { safeBgmPlay(); setTimeout(safeBgmPlay, 200); setTimeout(safeBgmPlay, 1000); };
     tryAll();
     bgm.addEventListener('canplay', tryAll, { once: true });
     bgm.addEventListener('loadeddata', tryAll, { once: true });
     window.addEventListener('load', tryAll, { once: true });
-    if (document.readyState !== 'loading') tryAll();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) tryAll(); });
-    window.addEventListener('pageshow', tryAll, { once: true });
+    window.addEventListener('pageshow', tryAll);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { rearm(); tryAll(); } });
 
-    // 阶段2：用户首次交互 → 解锁声音（关键！鸿蒙/iOS 必须有用户手势才能 unmute）
-    function onFirstGesture() {
-      if (bgm.muted && !userPaused) {
-        bgm.muted = false;
-        bgm.volume = 0.8;
-        if (bgm.paused) safeBgmPlay();
-        upd();
-      }
-      ['touchstart','touchend','click','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
-        document.removeEventListener(ev, onFirstGesture, true)
-      );
+    // ✅ 阶段2：手势解锁声音 —— 持续监听直到真正出声（首次 play 被拒可无限重试）
+    // 之前 once:true 只试一次，且试完就移除全部监听 → 三星/华为首次失败后永久无声
+    const GESTURES = ['touchstart','touchend','click','pointerdown','mousedown','keydown'];
+    function tryUnlock(e) {
+      if (e && e.target && btn.contains(e.target)) return; // ♪ 按钮自己处理，避免双触发
+      if (userPaused) { offUnlock(); return; }
+      bgm.muted = false;
+      bgm.volume = 0.8;
+      if (bgm.paused) {
+        try { bgm.play().then(() => { offUnlock(); upd(); }).catch(() => {}); } catch(_) {}
+      } else { offUnlock(); upd(); }
     }
-    ['touchstart','touchend','click','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
-      document.addEventListener(ev, onFirstGesture, { passive: true, capture: true, once: true })
-    );
+    function offUnlock() { GESTURES.forEach(ev => document.removeEventListener(ev, tryUnlock, true)); }
+    GESTURES.forEach(ev => document.addEventListener(ev, tryUnlock, { passive: true, capture: true }));
 
-    // 阶段3：兜底 15s 自动播（muted 模式，BGM 先不出声）
-    let tries = 0;
-    const timer = setInterval(() => {
-      if (userPaused || !bgm.paused || tries++ > 60) { clearInterval(timer); return; }
+    // ✅ 阶段3：30s 兜底 + 回前台重新武装（切后台会冻结定时器）
+    let timer = null, tries = 0;
+    function tick() {
+      if (userPaused || !bgm.paused || ++tries > 120) { if (timer) { clearInterval(timer); timer = null; } return; }
       safeBgmPlay();
-    }, 250);
+    }
+    function rearm() {
+      if (userPaused || !bgm.paused) return;
+      if (timer) clearInterval(timer);
+      tries = 0;
+      timer = setInterval(tick, 250);
+    }
+    rearm();
 
-    // 真实状态 → UI
     bgm.addEventListener('play', upd);
     bgm.addEventListener('pause', upd);
 
-    // 显隐按钮（touchstart + click 双重防重复）
+    // ✅ ♪ 按钮：touchstart+click 共用同一防抖（之前 click 无防抖 → 手机点一次 toggle 两次 = 没反应）
+    // 且"静音播放中"第一下是开声音，而不是暂停
     function toggle(e) {
       if (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }
-      if (bgm.paused) {
-        userPaused = false; bgm.muted = false; bgm.volume = 0.8; safeBgmPlay();
+      const now = Date.now();
+      if (now - lastTap < 500) return;
+      lastTap = now;
+      if (bgm.paused || bgm.muted) {
+        userPaused = false; bgm.muted = false; bgm.volume = 0.8;
+        try { bgm.play().then(upd).catch(() => {}); } catch(_) {}
+        offUnlock();
       } else {
         userPaused = true; bgm.pause(); upd();
       }
     }
-    let lastTap = 0;
-    btn.addEventListener('touchstart', function(e) {
-      const now = Date.now();
-      if (now - lastTap < 400) return;
-      lastTap = now;
-      toggle(e);
-    }, { passive: false });
+    btn.addEventListener('touchstart', toggle, { passive: false });
     btn.addEventListener('click', toggle);
   })();
 </script>
