@@ -8,6 +8,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no, email=no, address=no">
 <meta name="description" content="王修 &amp; 程霞 · 2026年12月24日新婚请柬">
+<!-- Open Graph（微信/QQ/朋友圈 通用） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="王修 ❤ 程霞 · 新婚请柬">
+<meta property="og:description" content="良辰已定，敬邀赴宴 · 2026年12月24日 · 丙午年冬月十六">
+<meta property="og:image" content="https://cvycvy.github.io/wedding-invitation/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:url" content="https://cvycvy.github.io/wedding-invitation/">
+<!-- 微信专用（微信内分享卡片） -->
+<meta itemprop="name" content="王修 ❤ 程霞 · 新婚请柬">
+<meta itemprop="image" content="https://cvycvy.github.io/wedding-invitation/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="王修 ❤ 程霞 · 新婚请柬">
+<meta name="twitter:description" content="良辰已定，敬邀赴宴 · 2026年12月24日">
+<meta name="twitter:image" content="https://cvycvy.github.io/wedding-invitation/cover-og.png">
+<link rel="icon" type="image/png" href="cover.png">
+<link rel="apple-touch-icon" href="cover.png">
 <title>王修 &amp; 程霞 · 新婚请柬</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;700;900&display=swap');
@@ -38,11 +55,14 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    /* 竖版视频 608×1080 用 cover 铺满，避免 contain 在非 9:16 手机上出现明显黑边 */
+    object-fit: cover;
     object-position: center center;
     z-index: -2;
     pointer-events: none;
     filter: saturate(1.4) contrast(1.25) brightness(1.25) hue-rotate(-8deg);
+    /* ArkWeb 要求明确通知 WebView 这是自动播放的静音视频 */
+    -webkit-video-playable-inline: true;
   }
   /* 视频遮罩（双层：上下帝王红填边 + 轻微染色） */
   .bg-video-overlay {
@@ -1145,13 +1165,15 @@
     .name-given { font-size: 32px; }
   }
 
-  /* 打开动画 */
+  /* 打开动画（卷轴视频必须立刻可见，只做轻微缩放，不做 opacity 过渡） */
+  /* 鸿蒙 ArkWeb 对 opacity 过渡中的视频层会停止渲染，所以不能 fadeIn */
   .opening .scroll-wrapper {
-    animation: scrollOpen 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: scrollOpen 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 1 !important;
   }
   @keyframes scrollOpen {
-    0% { transform: scale(0.8); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+    0% { transform: scale(0.92); }
+    100% { transform: scale(1); }
   }
 </style>
 </head>
