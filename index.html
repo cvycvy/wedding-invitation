@@ -469,28 +469,38 @@
 
   /* ========== 卷轴内部真龙真凤 ========== */
 
-  /* 视频纹理层：金底视频（ffmpeg源头处理），普通透明度叠加 */
+  /* ✅ 卷轴视频层：移动端不渲染 —— 原因见下方 NOTE
+     NOTE: 同时渲染 2 个 1080p H.264 视频（本层 + 全屏 bg-video）会导致移动端 WebView
+           解码管线塞爆 → 丢帧 → 跨平台闪屏（iOS/Android/鸿蒙/微信 X5 全中招）。
+           卷轴本身已有圣旨纸色 + 祥云暗纹 + 龙凤 SVG 装饰，视觉足够。
+           卷轴视频只在桌面端（鼠标设备）渲染，移动端只跑全屏那 1 个视频。 */
   .scroll-video-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 5%;
-    z-index: 0;
-    pointer-events: none;
-    /* 源头已用ffmpeg把黑底screen混合成金底，不依赖浏览器mix-blend-mode（iOS上不可靠） */
-    opacity: 0.85;
-    transform: scaleY(-1);
-    -webkit-transform: scaleY(-1);
+    display: none;
   }
-  .scroll-video-mask {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, transparent 40%, rgba(252,247,234,0.12) 100%);
+  @media (pointer: fine) {  /* 桌面端（有鼠标）才渲染卷轴视频纹理层 */
+    .scroll-video-bg {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 5%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.85;
+      transform: scaleY(-1);
+      -webkit-transform: scaleY(-1);
+    }
+    .scroll-video-mask {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, transparent 40%, rgba(252,247,234,0.12) 100%);
+    }
   }
 
   /* ===== 背景音乐按钮（右上角金色音符） ===== */
@@ -2130,7 +2140,12 @@
       canvas.style.height = window.innerHeight + 'px';
     }
     resize();
-    window.addEventListener('resize', resize);
+    // ✅ resize 防抖 150ms —— iOS Safari 地址栏伸缩会高频触发 resize → canvas 清空重建 → 闪屏
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 150);
+    });
 
     // 轻量粒子对象
     class Particle {
