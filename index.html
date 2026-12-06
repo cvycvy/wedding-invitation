@@ -589,7 +589,13 @@
   .page {
     opacity: 0;
     transform: translateY(30px);
-    transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    /* ✅ 只过渡我们要的两个属性：opacity（渐显）+ transform（上滑）
+       用 transition: all 会让任何属性变化（移动端地址栏伸缩、body 重排等）
+       都触发 1.2s 过渡 → 滚动时看起来像闪屏/抖动 */
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 强制 GPU 合成层，避免与视频层混合时重绘闪烁 */
+    will-change: opacity, transform;
+    backface-visibility: hidden;
   }
   .page.visible {
     opacity: 1;
@@ -2230,55 +2236,45 @@
     const vids = Array.from(document.querySelectorAll('video'));
     if (!vids.length) return;
 
-    // 核心：play() 前确保 muted，然后调用 play()（Promise 忽略错误）
+    // 核心：幂等守卫 — 已在播放就跳过，绝不让 play() 正反馈循环
     function safePlay(v) {
       if (!v || v.ended) return;
-      v.muted = true;                      // muted 是 autoplay policy 唯一硬要求
-      if (!v.hasAttribute('muted')) v.setAttribute('muted', '');  // 部分鸿蒙内核只认 attribute
-      v.autoplay = true;                   // 确保 autoplay 属性存在（某些 WebView 需 JS 同步）
-      // playInline() JS 方法（Harmony ArkWeb / 微信 X5 / iOS 都认）
+      if (!v.paused && v.readyState >= 2) return;  // ✅ 关键：已播就不再调
+      v.muted = true;
+      v.autoplay = true;
       if (typeof v.playInline === 'function') { try { v.playInline(); } catch(_){} }
       try { v.play().catch(() => {}); } catch(_) {}
     }
     function playAll() { vids.forEach(safePlay); }
 
-    // 阶段1：页面生命周期的多个时机（鸿蒙 WebView 启动慢）
-    const tryAll = () => { playAll(); setTimeout(playAll, 200); setTimeout(playAll, 800); setTimeout(playAll, 2000); };
-    tryAll();                                              // 脚本执行立刻
+    // 阶段1：页面生命周期（鸿蒙 WebView 启动慢）
+    const tryAll = () => { playAll(); setTimeout(playAll, 300); setTimeout(playAll, 1200); setTimeout(playAll, 3000); };
+    tryAll();
     if (document.readyState === 'complete') tryAll();
     else window.addEventListener('load', tryAll, { once: true });
     document.addEventListener('DOMContentLoaded', tryAll, { once: true });
     document.addEventListener('pageshow', tryAll, { once: true });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) tryAll(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) playAll(); });
 
-    // 阶段2：视频自身事件
+    // 阶段2：视频自身事件 — ✅ 只绑低频事件，删掉 timeupdate/playing/pause
     vids.forEach(v => {
-      ['loadeddata','canplay','playing','pause','timeupdate','suspend','stalled'].forEach(ev =>
-        v.addEventListener(ev, playAll, { passive: true })
+      ['loadeddata','canplay','suspend'].forEach(ev =>
+        v.addEventListener(ev, playAll, { once: true })
       );
-      v.addEventListener('error', () => { /* 视频加载失败不做任何事 */ });
+      v.addEventListener('error', () => {});
     });
 
-    // 阶段3：用户首次交互 → 消耗手势强制 play()
-    // preventDefault 会"消耗"用户手势，让同步 play() 在鸿蒙/iOS 上也能成功
-    function onFirstGesture(e) {
-      try { e.preventDefault(); } catch(_) {}
-      playAll();
-      // 消耗一次即可，之后 HTML autoplay 属性会接管
-      ['touchstart','touchend','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
-        document.removeEventListener(ev, onFirstGesture, true)
-      );
-    }
-    ['touchstart','touchend','pointerdown','pointerup','mousedown','keydown'].forEach(ev =>
-      document.addEventListener(ev, onFirstGesture, { passive: false, capture: true })
-    );
-    window.addEventListener('scroll', playAll, { passive: true, once: true });
+    // 阶段3：用户首次交互 — ✅ 不 preventDefault（避免阻止滚动导致抖动），once:true 自动移除
+    function onFirstGesture() { playAll(); }
+    document.addEventListener('touchstart', onFirstGesture, { passive: true, once: true });
+    document.addEventListener('pointerdown', onFirstGesture, { passive: true, once: true });
+    document.addEventListener('scroll', playAll, { passive: true, once: true });
 
-    // 阶段4：兜底重试 15 秒（不做无限重试）
+    // 阶段4：兜底 12 秒 — ✅ 有幂等守卫 + 停止条件后不再触发
     let tries = 0;
     const timer = setInterval(() => {
       let allPlaying = vids.every(v => !v.paused && v.readyState >= 2);
-      if (allPlaying || tries++ > 60) { clearInterval(timer); return; }
+      if (allPlaying || tries++ > 48) { clearInterval(timer); return; }
       playAll();
     }, 250);
   })();
