@@ -486,6 +486,8 @@
     opacity: 0.85;
     transform: scaleY(-1);
     -webkit-transform: scaleY(-1);
+    /* ✅ 兜底金底色：任何内核渲染视频失败/露黑时，露出的是圣旨金而非黑条 */
+    background-color: #efd7a0;
     /* ✅ 强制独立合成层，避免与纸色背景反复混合重绘导致闪屏 */
     will-change: transform;
     backface-visibility: hidden;
@@ -835,11 +837,13 @@
 
   /* 金字（严格按参考图：紧凑毛笔字 + ❤ 在中间） */
   .silk-char {
-    font-family: 'Ma Shan Zheng', cursive;
+    font-family: 'Ma Shan Zheng', 'STXINGKA', 'KaiTi', serif;
     font-size: 30px;
     color: #f5d76e;
     letter-spacing: 1px;
     line-height: 1;
+    /* ✅ 禁止折行：窄屏下名字曾被压成竖排两行（三星实测） */
+    white-space: nowrap;
     text-shadow:
       1px 1px 0 #8b6914,
       -1px 1px 0 #8b6914,
@@ -1194,7 +1198,9 @@
 <!-- 背景（装逼豪华版） -->
 <div class="bg-layer"></div>
 <!-- 视频背景层（最底层，6.9MB 帝王龙凤素材） -->
-<video class="bg-video" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" x5-video-player-type="h5" preload="auto" playsInline>
+<!-- ✅ 去掉 x5-video-player-type="h5"：微信X5内核会把视频接管成独立原生渲染层，
+     位置/尺寸算错时会出现黑条/黑块（三星微信实测）。poster 兜底：视频播不出时显示海报帧 -->
+<video class="bg-video" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" preload="auto" playsInline poster="poster-bg.jpg">
   <source src="wedding-bg.mp4?v=6" type="video/mp4">
 </video>
 <!-- 视频暗化遮罩（上面叠 bg-layer，让视频不抢文字） -->
@@ -1709,8 +1715,8 @@
 
   <!-- 卷轴主体 -->
   <div class="scroll-body">
-    <!-- 🐲 卷轴内部龙凤视频纹理：移动端用 320p 轻量版(159KB)避免双视频解码闪屏，桌面端 JS 切高清版 -->
-    <video class="scroll-video-bg" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" x5-video-player-type="h5" preload="auto" playsInline>
+    <!-- 🐲 卷轴内部龙凤视频纹理：移动端 320p 轻量版防闪屏；poster 金底海报帧兜底（播不出不露黑） -->
+    <video class="scroll-video-bg" autoplay="autoplay" muted="muted" loop="loop" playsinline="playsinline" webkit-playsinline="webkit-playsinline" x5-playsinline="true" preload="auto" playsInline poster="poster-scroll.png">
       <source src="wedding-bg-gold-lite.mp4" type="video/mp4" data-hd="wedding-bg-gold.mp4">
     </video>
     <div class="scroll-video-mask"></div>
