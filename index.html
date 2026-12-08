@@ -1009,11 +1009,13 @@
   .poem-box > .corner-bl { bottom: -4px; left: -4px; border-right: none; border-top: none; }
   .poem-author {
     text-align: center;
-    font-family: 'Ma Shan Zheng', cursive;
-    font-size: 18px;
+    /* 书法字体：Google Fonts 不通时回退本地行楷/楷体 */
+    font-family: 'Ma Shan Zheng', 'STXINGKA', 'Kaiti SC', 'KaiTi', 'STKaiti', serif;
+    font-size: 20px;
     color: #8b0000;
-    margin-top: 14px;
-    letter-spacing: 4px;
+    margin-top: 16px;
+    letter-spacing: 6px;
+    text-shadow: 0 0 8px rgba(139,0,0,0.2);
   }
   .poem-content {
     font-family: 'Noto Serif SC', serif;
