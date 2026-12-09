@@ -1077,19 +1077,19 @@
     margin-top: 2px;
   }
 
-  /* 时辰块：与纪伯伦署名同方案 —— 书法字体、居中、字距放大 */
-  .info-item.time-item {
+  /* 日期/时辰/地址块：书法字体、居中、字距放大 */
+  .info-item.info-center {
     flex-direction: column;
     align-items: center;
     text-align: center;
     padding: 18px 16px;
   }
-  .info-item.time-item .info-label {
+  .info-item.info-center .info-label {
     font-size: 13px;
     letter-spacing: 6px;
     margin-bottom: 6px;
   }
-  .info-item.time-item .info-value {
+  .info-item.info-center .info-value {
     font-family: 'Ma Shan Zheng', 'STXINGKA', 'Kaiti SC', 'KaiTi', 'STKaiti', serif;
     font-size: 24px;
     font-weight: 400;
@@ -1097,6 +1097,13 @@
     color: #8b0000;
     margin-top: 4px;
     text-shadow: 0 0 8px rgba(139, 0, 0, 0.2);
+  }
+  /* 副行（星期·农历 / 详细地址）：同书法字体但缩小 */
+  .info-item.info-center .info-value.small {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: #5a3825;
+    margin-top: 6px;
   }
 
   /* 地图按钮 */
@@ -2050,7 +2057,7 @@
         <h2 class="section-title">嘉 礼</h2>
 
         <div class="info-grid">
-          <div class="info-item">
+          <div class="info-item info-center">
             <div class="info-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect x="3" y="4" width="18" height="18" rx="2" stroke="#b22222" stroke-width="1.5"/>
@@ -2065,7 +2072,7 @@
             </div>
           </div>
 
-          <div class="info-item time-item">
+          <div class="info-item info-center">
             <div class="info-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="12" cy="12" r="9" stroke="#b22222" stroke-width="1.5"/>
@@ -2078,7 +2085,7 @@
             </div>
           </div>
 
-          <div class="info-item">
+          <div class="info-item info-center">
             <div class="info-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 22C12 22 5 15.5 5 10C5 6.13 8.13 3 12 3C15.87 3 19 6.13 19 10C19 15.5 12 22 12 22Z" 
