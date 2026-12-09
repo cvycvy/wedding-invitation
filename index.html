@@ -1077,6 +1077,28 @@
     margin-top: 2px;
   }
 
+  /* 时辰块：与纪伯伦署名同方案 —— 书法字体、居中、字距放大 */
+  .info-item.time-item {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 18px 16px;
+  }
+  .info-item.time-item .info-label {
+    font-size: 13px;
+    letter-spacing: 6px;
+    margin-bottom: 6px;
+  }
+  .info-item.time-item .info-value {
+    font-family: 'Ma Shan Zheng', 'STXINGKA', 'Kaiti SC', 'KaiTi', 'STKaiti', serif;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 6px;
+    color: #8b0000;
+    margin-top: 4px;
+    text-shadow: 0 0 8px rgba(139, 0, 0, 0.2);
+  }
+
   /* 地图按钮 */
   .map-btn {
     display: block;
@@ -2043,7 +2065,7 @@
             </div>
           </div>
 
-          <div class="info-item">
+          <div class="info-item time-item">
             <div class="info-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="12" cy="12" r="9" stroke="#b22222" stroke-width="1.5"/>
